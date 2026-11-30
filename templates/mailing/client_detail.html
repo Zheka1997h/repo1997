@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ client.full_name }} - Клиент{% endblock %}
+
+{% block content %}
+<a href="{% url 'mailing:client_list' %}" class="btn btn-link mb-3">
+    <i class="bi bi-arrow-left"></i> Назад к списку
+</a>
+
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0"><i class="bi bi-person-circle"></i> {{ client.full_name }}</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <h6 class="text-muted text-uppercase small">Email</h6>
+                <p class="fs-5 mb-0">
+                    <a href="mailto:{{ client.email }}" class="text-decoration-none">
+                        <i class="bi bi-envelope"></i> {{ client.email }}
+                    </a>
+                </p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <h6 class="text-muted text-uppercase small">Комментарий</h6>
+                <p class="fs-5 mb-0">
+                    {% if client.comment %}
+                        {{ client.comment }}
+                    {% else %}
+                        <span class="text-muted">—</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'mailing:client_update' client.pk %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Редактировать
+            </a>
+            <a href="{% url 'mailing:client_delete' client.pk %}" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Удалить
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

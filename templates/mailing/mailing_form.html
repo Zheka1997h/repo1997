@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Редактировать{% else %}Создать{% endif %} рассылку{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        {% if form.instance.pk %}
+            <i class="bi bi-pencil"></i> Редактировать рассылку
+        {% else %}
+            <i class="bi bi-plus-circle"></i> Создать рассылку
+        {% endif %}
+    </h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Дата и время начала</label>
+                        {{ form.start_time }}
+                        {% if form.start_time.errors %}
+                            <div class="text-danger small mt-1">{{ form.start_time.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Укажите, с какого момента рассылка может быть запущена</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Дата и время окончания</label>
+                        {{ form.end_time }}
+                        {% if form.end_time.errors %}
+                            <div class="text-danger small mt-1">{{ form.end_time.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Укажите, до какого момента разрешена отправка</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Сообщение</label>
+                        {{ form.message }}
+                        {% if form.message.errors %}
+                            <div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Получатели</label>
+                        {{ form.recipients }}
+                        {% if form.recipients.errors %}
+                            <div class="text-danger small mt-1">{{ form.recipients.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Выберите клиентов, которые получат рассылку</div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Сохранить
+                        </button>
+                        <a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

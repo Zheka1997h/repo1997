@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Рассылки - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="bi bi-megaphone-fill"></i> Рассылки</h1>
+        <p>Управление рассылками и отслеживание статистики</p>
+    </div>
+    <a href="{% url 'mailing:mailing_create' %}" class="btn btn-light">
+        <i class="bi bi-plus-circle"></i> Создать рассылку
+    </a>
+</div>
+
+{% if mailings %}
+    <div class="row">
+        {% for mailing in mailings %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">{{ mailing.message.subject }}</h5>
+                            <span class="badge badge-status-{{ mailing.get_status }}">
+                                {{ mailing.get_status_display_ru }}
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-calendar"></i> {{ mailing.start_time|date:"d.m.Y H:i" }} - {{ mailing.end_time|date:"d.m.Y H:i" }}
+                        </p>
+                        <p class="mb-2">
+                            <i class="bi bi-people"></i> {{ mailing.recipients.count }} получателей
+                        </p>
+                        <p class="mb-0">
+                            <i class="bi bi-at"></i> {{ mailing.attempts.count }} попыток отправки
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 d-flex gap-2">
+                        <a href="{% url 'mailing:mailing_detail' mailing.pk %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-eye"></i> Детали
+                        </a>
+                        <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-warning btn-sm">
+                            <i class="bi bi-pencil"></i> Редактировать
+                        </a>
+                        <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger btn-sm">
+                            <i class="bi bi-trash"></i> Удалить
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-megaphone" style="font-size: 4rem; color: #cbd5e0;"></i>
+            <h4 class="mt-3 text-muted">Рассылок пока нет</h4>
+            <p class="text-muted">Создайте первую рассылку, чтобы начать работу</p>
+            <a href="{% url 'mailing:mailing_create' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-circle"></i> Создать рассылку
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

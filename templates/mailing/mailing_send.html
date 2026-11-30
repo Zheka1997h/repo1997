@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Запуск рассылки{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body p-4 text-center">
+                <i class="bi bi-send-fill text-primary" style="font-size: 4rem;"></i>
+                <h3 class="mt-3">Запустить рассылку?</h3>
+                <p class="fs-5">"{{ mailing.message.subject }}"</p>
+                <p class="text-muted">
+                    Будет отправлено {{ mailing.recipients.count }} писем.
+                    Продолжить?
+                </p>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-send-fill"></i> Да, запустить
+                    </button>
+                    <a href="{% url 'mailing:mailing_detail' mailing.pk %}" class="btn btn-secondary ms-2">
+                        Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

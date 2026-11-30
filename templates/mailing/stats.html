@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Статистика - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-graph-up"></i> Статистика рассылок</h1>
+    <p>Общая информация об отправках</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="stat-card">
+            <div class="icon"><i class="bi bi-send-fill"></i></div>
+            <div class="number">{{ total_attempts }}</div>
+            <div class="label">Всего попыток</div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-card">
+            <div class="icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="number">{{ success_attempts }}</div>
+            <div class="label">Успешных</div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-card">
+            <div class="icon"><i class="bi bi-x-circle-fill"></i></div>
+            <div class="number">{{ failed_attempts }}</div>
+            <div class="label">Неуспешных</div>
+        </div>
+    </div>
+</div>
+
+{% if total_attempts > 0 %}
+<div class="card">
+    <div class="card-body">
+        <h5 class="mb-3">Результаты отправок</h5>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="fw-bold text-success">
+                        <i class="bi bi-check-circle"></i> Успешно
+                    </span>
+                    <span class="fw-bold">{{ success_percent }}%</span>
+                </div>
+                <div class="progress" style="height: 25px;">
+                    <div class="progress-bar bg-success" role="progressbar"
+                         data-width="{{ success_percent }}">
+                        {{ success_attempts }} из {{ total_attempts }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="fw-bold text-danger">
+                        <i class="bi bi-x-circle"></i> Неуспешно
+                    </span>
+                    <span class="fw-bold">{{ failed_percent }}%</span>
+                </div>
+                <div class="progress" style="height: 25px;">
+                    <div class="progress-bar bg-danger" role="progressbar"
+                         data-width="{{ failed_percent }}">
+                        {{ failed_attempts }} из {{ total_attempts }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle"></i>
+            Всего отправлено: <strong>{{ total_attempts }}</strong> писем.
+            Успешно: <strong>{{ success_attempts }}</strong>,
+            с ошибками: <strong>{{ failed_attempts }}</strong>.
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.progress-bar[data-width]').forEach(function(bar) {
+            bar.style.width = bar.getAttribute('data-width') + '%';
+        });
+    });
+</script>
+
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-graph-up" style="font-size: 4rem; color: #cbd5e0;"></i>
+        <h4 class="mt-3 text-muted">Статистики пока нет</h4>
+        <p class="text-muted">Запустите рассылку, чтобы увидеть статистику</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

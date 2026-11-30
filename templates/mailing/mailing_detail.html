@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Рассылка #{{ mailing.pk }} - {{ mailing.message.subject }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'mailing:mailing_list' %}" class="btn btn-link mb-3">
+    <i class="bi bi-arrow-left"></i> Назад к списку
+</a>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-megaphone"></i> Рассылка #{{ mailing.pk }}</h4>
+        <span class="badge badge-status-{{ mailing.get_status }}">
+            {{ mailing.get_status_display_ru }}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6 mb-3">
+                <h6 class="text-muted text-uppercase small">Сообщение</h6>
+                <p class="fs-5 mb-0">{{ mailing.message.subject }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <h6 class="text-muted text-uppercase small">Период отправки</h6>
+                <p class="fs-5 mb-0">
+                    <i class="bi bi-calendar"></i> {{ mailing.start_time|date:"d.m.Y H:i" }} - {{ mailing.end_time|date:"d.m.Y H:i" }}
+                </p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <h6 class="text-muted text-uppercase small">Получатели</h6>
+                <p class="fs-5 mb-0">
+                    <i class="bi bi-people"></i> {{ mailing.recipients.count }} клиентов
+                </p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <h6 class="text-muted text-uppercase small">Попытки отправки</h6>
+                <p class="fs-5 mb-0">
+                    <i class="bi bi-send"></i> {{ mailing.attempts.count }}
+                </p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="d-flex gap-2 flex-wrap">
+            {% if mailing.is_send_allowed %}
+                <form method="post" action="{% url 'mailing:mailing_send' mailing.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Запустить рассылку?')">
+                        <i class="bi bi-send-fill"></i> Запустить рассылку
+                    </button>
+                </form>
+            {% else %}
+                <button class="btn btn-secondary" disabled>
+                    <i class="bi bi-send"></i> Отправка недоступна
+                </button>
+            {% endif %}
+
+            <a href="{% url 'mailing:mailing_update' mailing.pk %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Редактировать
+            </a>
+            <a href="{% url 'mailing:mailing_delete' mailing.pk %}" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Удалить
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- История попыток -->
+{% if attempts %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> История попыток отправки</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>Получатель</th>
+                        <th>Статус</th>
+                        <th>Ответ сервера</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in attempts %}
+                        <tr>
+                            <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                            <td>{{ attempt.client.email }}</td>
+                            <td>
+                                {% if attempt.status == 'success' %}
+                                    <span class="badge bg-success">Успешно</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Не успешно</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ attempt.server_response|truncatewords:10 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
