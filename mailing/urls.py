@@ -31,3 +31,6 @@ urlpatterns = [
     # Статистика
     path('stats/', views.StatsView.as_view(), name='stats'),
 ]
+
+
+####3
