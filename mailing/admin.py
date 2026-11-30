@@ -24,3 +24,6 @@ class MailingAdmin(admin.ModelAdmin):
 class AttemptAdmin(admin.ModelAdmin):
     list_display = ('mailing', 'client', 'status', 'attempt_time')
     list_filter = ('status',)
+
+
+######

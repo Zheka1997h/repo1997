@@ -237,3 +237,5 @@ class StatsView(LoginRequiredMixin, TemplateView):
         context['success_percent'] = success_percent
         context['failed_percent'] = failed_percent
         return context
+
+####3
